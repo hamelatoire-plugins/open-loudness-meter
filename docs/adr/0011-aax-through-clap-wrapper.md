@@ -4,7 +4,7 @@ status: proposed (the build is ready, but it waits on the AAX SDK and PACE signi
 
 # The AAX plugin is the CLAP wrapped by clap-wrapper
 
-Pro Tools only loads AAX plugins, and nih-plug doesn't build them. As with the Audio Unit
+Pro Tools only loads AAX plugins, and nice-plug doesn't build them. As with the Audio Unit
 (ADR 0010), `aax/CMakeLists.txt` wraps the CLAP with
 [clap-wrapper](https://github.com/free-audio/clap-wrapper) v0.18.0's `target_add_aax_wrapper`.
 `aax/build.sh` builds a universal `.aaxplugin` on macOS and `aax/build.ps1` builds an x64 one on

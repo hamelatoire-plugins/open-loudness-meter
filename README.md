@@ -2,7 +2,7 @@
 
 A loudness meter plugin after ITU-R BS.1770-4 and EBU R128, in VST3 and CLAP formats (plus Audio
 Unit on macOS, and AAX for Pro Tools once it can be signed), written in Rust with
-[nih-plug](https://github.com/robbert-vdh/nih-plug) and egui.
+[nice-plug](https://codeberg.org/RustAudio/nice-plug) and egui.
 
 <img src="docs/screenshots/plugin.png" alt="The meter reading a signal 3.5 LU above a -14 LUFS target, with its loudness history" width="720">
 
@@ -171,5 +171,4 @@ opens a pull request for whatever is out of date.
 
 ## Licence
 
-GPL-3.0-or-later; see `COPYING`. nih-plug's VST3 bindings are GPLv3, so a VST3 build has to be
-GPL-compatible.
+GPL-3.0-or-later; see `COPYING`.
