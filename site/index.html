@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Loudness Meter: a free EBU R128 loudness meter plugin</title>
+  <meta name="description" content="A free, open-source EBU R128 loudness meter with true peak and loudness range, in VST3 and CLAP formats for Windows, macOS and Linux, and as an Audio Unit on macOS.">
+  <meta property="og:title" content="Open Loudness Meter">
+  <meta property="og:description" content="A free, open-source EBU R128 loudness meter with true peak and loudness range, in VST3 and CLAP formats for Windows, macOS and Linux, and as an Audio Unit on macOS.">
+  <meta property="og:image" content="screenshots/plugin.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Open Loudness Meter</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/Hamelatoire/open-loudness-meter">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Open Loudness Meter</h1>
+        <p class="lede">A free loudness meter that runs as a plugin in your DAW. It reads
+          momentary, short-term and integrated loudness, loudness range and true peak to
+          ITU-R BS.1770-4 and EBU R128, against the target your mix is going to.</p>
+        <ul class="tags">
+          <li>VST3</li>
+          <li>CLAP</li>
+          <li>Audio Unit</li>
+          <li>Windows</li>
+          <li>macOS</li>
+          <li>Linux</li>
+          <li>Free and open source (GPL)</li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="#download">Download</a>
+          <a class="button" href="https://github.com/Hamelatoire/open-loudness-meter">Source on GitHub</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/plugin.png" width="985" height="599"
+             alt="The meter reading a signal 3.5 LU above a -14 LUFS target, with its loudness history">
+        <figcaption>Reading against a -14 LUFS streaming target</figcaption>
+      </figure>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="sub">The readings delivery specs ask for, and nothing in the way of your signal.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Every loudness reading</h3>
+            <p>Momentary (400&nbsp;ms), short-term (3&nbsp;s), short-term max and gated integrated
+              loudness, to ITU-R BS.1770-4.</p>
+          </div>
+          <div class="card">
+            <h3>True peak and range</h3>
+            <p>4x oversampled true peak per channel, sample peak, loudness range (LRA) after
+              EBU Tech 3342, and the peak-to-loudness ratio.</p>
+          </div>
+          <div class="card">
+            <h3>Hit your target</h3>
+            <p>Read in LU against a target or in LUFS, with presets for streaming (-14), Apple
+              Music and podcasts (-16), EBU R128 (-23) and ATSC A/85 (-24).</p>
+          </div>
+          <div class="card">
+            <h3>Loudness history</h3>
+            <p>A graph of the last 30 seconds to 5 minutes, with the integrated loudness so far.
+              Pause it to look closer.</p>
+          </div>
+          <div class="card">
+            <h3>Auto-gain</h3>
+            <p>Sets the output gain so the integrated loudness meets the target. Resets on play,
+              or by hand.</p>
+          </div>
+          <div class="card">
+            <h3>Free, for good</h3>
+            <p>Licensed GPL-3.0-or-later. Read it, build it, change it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <div class="wrap">
+        <h2>Formats</h2>
+        <p class="sub">All three formats run the same measurement.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>VST3</h3>
+            <p>For most DAWs: Ableton Live, Cubase, Studio One, Reaper, FL Studio, Bitwig and more.</p>
+          </div>
+          <div class="card">
+            <h3>CLAP</h3>
+            <p>For DAWs with CLAP support, such as Bitwig, Reaper and Studio One.</p>
+          </div>
+          <div class="card">
+            <h3>Audio Unit</h3>
+            <p>For Logic Pro and GarageBand on macOS, which only load Audio Units.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="sub">Every download comes from the
+          <a href="https://github.com/Hamelatoire/open-loudness-meter/releases/latest">latest release on GitHub</a>.</p>
+
+        <!--
+          Each link with data-asset points at releases/latest/download/<asset>, so it works with
+          no script. download.js checks the latest release: if there isn't one, the links fall
+          back to the releases page; if there is, links to files it doesn't have are hidden, and
+          links with data-asset-pattern (file names that carry the version) are filled in.
+          A link with data-fallback stays, pointing at the latest release page, when the file
+          isn't found.
+        -->
+        <div class="grid">
+          <div class="card platform">
+            <h3>Windows <small>64-bit</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset-pattern="-windows-setup\.exe$" data-fallback
+                   href="https://github.com/Hamelatoire/open-loudness-meter/releases/latest">
+                  <strong>Installer</strong><span>Installs the VST3 and CLAP plugins</span></a>
+              </li>
+              <li>
+                <a data-asset="open-loudness-meter-plugins-windows.zip"
+                   href="https://github.com/Hamelatoire/open-loudness-meter/releases/latest/download/open-loudness-meter-plugins-windows.zip">
+                  <strong>VST3 and CLAP</strong><span>open-loudness-meter-plugins-windows.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>macOS <small>Apple Silicon and Intel</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-loudness-meter-plugins-macos-universal.zip"
+                   href="https://github.com/Hamelatoire/open-loudness-meter/releases/latest/download/open-loudness-meter-plugins-macos-universal.zip">
+                  <strong>VST3, CLAP and Audio Unit</strong><span>open-loudness-meter-plugins-macos-universal.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>Linux <small>x86-64</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-loudness-meter-plugins-linux.zip"
+                   href="https://github.com/Hamelatoire/open-loudness-meter/releases/latest/download/open-loudness-meter-plugins-linux.zip">
+                  <strong>VST3 and CLAP</strong><span>open-loudness-meter-plugins-linux.zip</span></a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="release-note" id="release-note">Can't find your file? See
+          <a href="https://github.com/Hamelatoire/open-loudness-meter/releases">all releases</a>.</p>
+
+        <div class="install">
+          <h3>Installing the plugins</h3>
+          <p>On Windows, the installer puts the plugins in the right folders for you. Otherwise,
+            unzip and copy the <code>.vst3</code> and <code>.clap</code> bundles into your plugin
+            folders, then rescan plugins in your DAW. On macOS, the Audio Unit
+            (<code>.component</code>) goes in <code>~/Library/Audio/Plug-Ins/Components</code>.</p>
+          <table>
+            <thead>
+              <tr><th>System</th><th>VST3</th><th>CLAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows</td><td><code>C:\Program Files\Common Files\VST3</code></td><td><code>C:\Program Files\Common Files\CLAP</code></td></tr>
+              <tr><td>macOS</td><td><code>~/Library/Audio/Plug-Ins/VST3</code></td><td><code>~/Library/Audio/Plug-Ins/CLAP</code></td></tr>
+              <tr><td>Linux</td><td><code>~/.vst3</code></td><td><code>~/.clap</code></td></tr>
+            </tbody>
+          </table>
+          <p>The macOS builds aren't signed, so macOS blocks them at first. After copying them,
+            clear the quarantine flag with <code>xattr -dr com.apple.quarantine</code> on each
+            bundle.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Open Loudness Meter is free software under the
+      <a href="https://github.com/Hamelatoire/open-loudness-meter/blob/main/COPYING">GPL-3.0-or-later</a>.
+      Source, issues and build instructions are on
+      <a href="https://github.com/Hamelatoire/open-loudness-meter">GitHub</a>.
+      VST is a trademark of Steinberg Media Technologies GmbH.
+    </div>
+  </footer>
+
+  <script src="download.js" defer></script>
+</body>
+</html>
