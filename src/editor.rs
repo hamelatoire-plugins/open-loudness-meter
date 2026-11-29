@@ -1,8 +1,10 @@
 use crate::meter::STEPS_PER_SECOND;
 use crate::{LoudnessParams, Shared, Units, GAIN_RANGE_DB, HISTORY_LEN};
-use nih_plug::prelude::*;
-use nih_plug_egui::create_egui_editor;
-use nih_plug_egui::egui::{
+use nice_plug::{context::gui::GuiContext, editor::dpi::LogicalSize, prelude::*};
+use nice_plug_egui::{
+    create_egui_editor, EguiEditor, EguiEditorState, EguiNiceSettings, NiceEguiApp, RepaintNotifier,
+};
+use egui::{
     self, Align2, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Sense, Shape, Stroke,
     StrokeKind, Vec2,
 };
@@ -115,65 +117,113 @@ fn loudness_color(lu: f32) -> Color32 {
     }
 }
 
-pub fn create(params: Arc<LoudnessParams>, shared: Arc<Shared>) -> Option<Box<dyn Editor>> {
+const WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(980.0, 600.0);
+
+pub type Editor = EguiEditor<LoudnessEditor>;
+
+pub fn default_state() -> Arc<EguiEditorState> {
+    EguiEditorState::from_size(WINDOW_SIZE, 1.0)
+}
+
+pub fn create(
+    editor_state: Arc<EguiEditorState>,
+    params: Arc<LoudnessParams>,
+    shared: Arc<Shared>,
+) -> Option<Editor> {
     create_egui_editor(
-        params.editor_state.clone(),
-        View::default(),
-        |ctx, _| {
-            let mut style = (*ctx.style()).clone();
-            style.visuals = egui::Visuals::dark();
-            style.visuals.panel_fill = BG;
-            style.visuals.override_text_color = Some(TEXT);
-            style.spacing.item_spacing = Vec2::new(8.0, 6.0);
-            style.spacing.button_padding = Vec2::new(10.0, 4.0);
-            ctx.set_style(style);
-        },
-        move |ctx, setter, view| {
-            ctx.request_repaint();
-            let dt = ctx.input(|i| i.stable_dt).min(0.1);
-
-            let load = |a: &AtomicF32| a.load(Ordering::Relaxed);
-            let range_low = load(&shared.range_low);
-            let range_high = load(&shared.range_high);
-            let readings = Readings {
-                target: params.target.value(),
-                scale: params.scale.value().range(),
-                units: params.units.value(),
-                channels: shared.channels.load(Ordering::Relaxed),
-                momentary: load(&shared.momentary),
-                short_term: load(&shared.short_term),
-                integrated: load(&shared.integrated),
-                momentary_max: load(&shared.momentary_max),
-                short_term_max: load(&shared.short_term_max),
-                range: (range_low.is_finite() && range_high.is_finite())
-                    .then_some((range_low, range_high)),
-                max_peak: [0, 1].map(|ch| amp_to_db(load(&shared.max_peak[ch]))),
-                max_true_peak: [0, 1].map(|ch| amp_to_db(load(&shared.max_true_peak[ch]))),
-            };
-
-            // The bars jump up to new peaks and fall back slowly.
-            for ch in 0..2 {
-                let fall = PEAK_FALL_DB * dt;
-                let peak = amp_to_db(shared.recent_peak[ch].swap(0.0, Ordering::Relaxed));
-                view.peak_db[ch] = peak.max(view.peak_db[ch] - fall);
-                let tp = amp_to_db(shared.recent_true_peak[ch].swap(0.0, Ordering::Relaxed));
-                view.true_peak_db[ch] = tp.max(view.true_peak_db[ch] - fall);
-            }
-
-            egui::CentralPanel::default()
-                .frame(egui::Frame::default().fill(BG).inner_margin(14.0))
-                .show(ctx, |ui| {
-                    header(ui, setter, &params, &shared, &readings);
-                    ui.add_space(10.0);
-                    let body = ui.available_rect_before_wrap();
-                    let left = Rect::from_min_size(body.min, Vec2::new(470.0, body.height()));
-                    let right =
-                        Rect::from_min_max(Pos2::new(left.right() + 12.0, body.top()), body.max);
-                    meters(ui, left, view, &readings);
-                    graph(ui, right, view, &shared, &readings);
-                });
+        editor_state,
+        RepaintNotifier::new(),
+        EguiNiceSettings::new().with_resize_hint(ResizeHint::non_resizable()),
+        LoudnessEditor {
+            params,
+            shared,
+            gui: None,
+            view: View::default(),
         },
     )
+}
+
+pub struct LoudnessEditor {
+    params: Arc<LoudnessParams>,
+    shared: Arc<Shared>,
+    /// Only set while the window is open.
+    gui: Option<GuiContext>,
+    view: View,
+}
+
+impl NiceEguiApp for LoudnessEditor {
+    fn build(
+        &mut self,
+        ctx: egui::Context,
+        gui: GuiContext,
+        _frame: &mut nice_plug_egui::Frame,
+    ) -> Result<(), nice_plug_egui::baseview::HandlerError> {
+        let mut style = (*ctx.global_style()).clone();
+        style.visuals = egui::Visuals::dark();
+        style.visuals.panel_fill = BG;
+        style.visuals.override_text_color = Some(TEXT);
+        style.spacing.item_spacing = Vec2::new(8.0, 6.0);
+        style.spacing.button_padding = Vec2::new(10.0, 4.0);
+        ctx.set_global_style(style);
+        self.gui = Some(gui);
+        Ok(())
+    }
+
+    fn editor_closed(&mut self) {
+        self.gui = None;
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut nice_plug_egui::Frame) {
+        let Some(gui) = self.gui.as_ref() else {
+            return;
+        };
+        let setter = &gui.param_setter();
+        let (params, shared, view) = (&*self.params, &*self.shared, &mut self.view);
+
+        ui.ctx().request_repaint();
+        let dt = ui.input(|i| i.stable_dt).min(0.1);
+
+        let load = |a: &AtomicF32| a.load(Ordering::Relaxed);
+        let range_low = load(&shared.range_low);
+        let range_high = load(&shared.range_high);
+        let readings = Readings {
+            target: params.target.value(),
+            scale: params.scale.value().range(),
+            units: params.units.value(),
+            channels: shared.channels.load(Ordering::Relaxed),
+            momentary: load(&shared.momentary),
+            short_term: load(&shared.short_term),
+            integrated: load(&shared.integrated),
+            momentary_max: load(&shared.momentary_max),
+            short_term_max: load(&shared.short_term_max),
+            range: (range_low.is_finite() && range_high.is_finite())
+                .then_some((range_low, range_high)),
+            max_peak: [0, 1].map(|ch| amp_to_db(load(&shared.max_peak[ch]))),
+            max_true_peak: [0, 1].map(|ch| amp_to_db(load(&shared.max_true_peak[ch]))),
+        };
+
+        // The bars jump up to new peaks and fall back slowly.
+        for ch in 0..2 {
+            let fall = PEAK_FALL_DB * dt;
+            let peak = amp_to_db(shared.recent_peak[ch].swap(0.0, Ordering::Relaxed));
+            view.peak_db[ch] = peak.max(view.peak_db[ch] - fall);
+            let tp = amp_to_db(shared.recent_true_peak[ch].swap(0.0, Ordering::Relaxed));
+            view.true_peak_db[ch] = tp.max(view.true_peak_db[ch] - fall);
+        }
+
+        egui::CentralPanel::default()
+            .frame(egui::Frame::default().fill(BG).inner_margin(14.0))
+            .show(ui, |ui| {
+                header(ui, setter, &params, &shared, &readings);
+                ui.add_space(10.0);
+                let body = ui.available_rect_before_wrap();
+                let left = Rect::from_min_size(body.min, Vec2::new(470.0, body.height()));
+                let right =
+                    Rect::from_min_max(Pos2::new(left.right() + 12.0, body.top()), body.max);
+                meters(ui, left, view, &readings);
+                graph(ui, right, view, &shared, &readings);
+            });
+    }
 }
 
 fn set_param<P: Param>(setter: &ParamSetter, param: &P, value: P::Plain) {
