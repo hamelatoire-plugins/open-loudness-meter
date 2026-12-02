@@ -135,7 +135,37 @@ cargo xtask bundle loudness --release
 ./installer/windows/build.ps1
 ```
 
-It writes the installer to `target/installer/`. The script takes the bundle name from
+It writes the installer to `target/installer/`.
+
+### Installing on macOS with the installer
+
+Download `open-loudness-meter-<version>-macos.pkg` from the
+[latest release](https://github.com/hamelatoire-plugins/open-loudness-meter/releases/latest) and open it.
+Choose **Customize** to untick formats. The plugin (universal: Apple Silicon and Intel) goes to
+`/Library/Audio/Plug-Ins/VST3`, `.../CLAP` and `.../Components` (the Audio Unit),
+so the installer asks for an administrator password. Open a newer one to update.
+
+The package isn't signed or notarized yet, so macOS refuses to open it at first:
+
+- **macOS 15 Sequoia and later:** click **Done**, open **System Settings → Privacy & Security**,
+  scroll down to the message about the package and click **Open Anyway**, then confirm with your
+  password.
+- **macOS 14 and earlier:** Control-click (or right-click) the package in Finder, choose
+  **Open**, then **Open** again in the dialog.
+
+Plugins installed by the package aren't quarantined, so they load without the `xattr` step the
+zip needs. If you copied the plugin to `~/Library/Audio/Plug-Ins` before, delete that copy so
+your host doesn't list it twice. macOS has no uninstaller for packages: to remove the plugin,
+delete its bundles from the folders above, then forget its receipts:
+
+```sh
+pkgutil --pkgs | grep com.hamelatoire.open-loudness-meter
+sudo pkgutil --forget com.hamelatoire.open-loudness-meter.vst3   # and .clap, .au
+```
+
+To build the package yourself on a Mac, bundle the plugin and the Audio Unit as above, then run
+`./installer/macos/build.sh`. It writes the package to `target/installer/`. See
+[ADR 0013](docs/adr/0013-macos-installer-with-pkgbuild.md). The script takes the bundle name from
 `bundler.toml` and the version from `Cargo.toml`.
 
 ## Tests
@@ -161,7 +191,7 @@ the pull request before merging it:
 | `release:major` | 0.1.4 → 1.0.0   |
 
 A merge without one of these labels publishes nothing. The release has the VST3 and CLAP
-bundles for Windows, Linux and macOS attached, and the Audio Unit in the macOS zip (plus the
+bundles for Windows, Linux and macOS attached, the Audio Unit in the macOS zip, and the Windows and macOS installers (plus the
 signed AAX in the Windows and macOS zips, once CI can sign it). To publish a specific version, push a tag such as
 `v0.2.0`. See [ADR 0008](docs/adr/0008-release-every-merge.md).
 
