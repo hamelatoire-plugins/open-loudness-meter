@@ -1,5 +1,5 @@
-use nih_plug::prelude::*;
-use nih_plug_egui::EguiState;
+use nice_plug::prelude::*;
+use nice_plug_egui::EguiEditorState;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -173,17 +173,15 @@ pub enum Units {
 
 pub struct LoudnessMeter {
     params: Arc<LoudnessParams>,
+    editor_state: Arc<EguiEditorState>,
     shared: Arc<Shared>,
-    /// Created in `initialize()`, once the sample rate and channel count are known.
+    /// Created in `activate()`, once the sample rate and channel count are known.
     meter: Option<Meter>,
     was_playing: bool,
 }
 
 #[derive(Params)]
 pub struct LoudnessParams {
-    #[persist = "editor-state"]
-    editor_state: Arc<EguiState>,
-
     /// The loudness to aim for, in LUFS.
     #[id = "target"]
     pub target: FloatParam,
@@ -208,7 +206,6 @@ pub const GAIN_RANGE_DB: f32 = 24.0;
 impl Default for LoudnessParams {
     fn default() -> Self {
         Self {
-            editor_state: EguiState::from_size(980, 600),
             target: FloatParam::new(
                 "Target",
                 -14.0,
@@ -243,6 +240,7 @@ impl Default for LoudnessMeter {
     fn default() -> Self {
         Self {
             params: Arc::new(LoudnessParams::default()),
+            editor_state: editor::default_state(),
             shared: Arc::new(Shared::new()),
             meter: None,
             was_playing: false,
@@ -270,6 +268,7 @@ impl Plugin for LoudnessMeter {
         },
     ];
 
+    type Editor = editor::Editor;
     type SysExMessage = ();
     type BackgroundTask = ();
 
@@ -277,15 +276,15 @@ impl Plugin for LoudnessMeter {
         self.params.clone()
     }
 
-    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
-        editor::create(self.params.clone(), self.shared.clone())
+    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
+        editor::create(self.editor_state.clone(), self.params.clone(), self.shared.clone())
     }
 
-    fn initialize(
+    fn activate(
         &mut self,
         audio_io_layout: &AudioIOLayout,
         buffer_config: &BufferConfig,
-        _context: &mut impl InitContext<Self>,
+        _context: &mut impl ActivateContext<Self>,
     ) -> bool {
         let channels = audio_io_layout
             .main_input_channels
@@ -363,5 +362,5 @@ impl Vst3Plugin for LoudnessMeter {
     ];
 }
 
-nih_export_clap!(LoudnessMeter);
-nih_export_vst3!(LoudnessMeter);
+nice_export_clap!(LoudnessMeter);
+nice_export_vst3!(LoudnessMeter);

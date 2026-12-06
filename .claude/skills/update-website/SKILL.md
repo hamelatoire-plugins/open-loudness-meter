@@ -10,8 +10,8 @@ The site in `site/` describes the plugin and links to the downloads of the lates
 ## 1. See what the release contains
 
 ```sh
-gh release list -R Hamelatoire/open-loudness-meter -L 2
-gh release view <tag> -R Hamelatoire/open-loudness-meter --json tagName,body,assets
+gh release list -R hamelatoire-plugins/open-loudness-meter -L 2
+gh release view <tag> -R hamelatoire-plugins/open-loudness-meter --json tagName,body,assets
 ```
 
 Without a tag from the user, use the newest release. Then list what changed since the release before it:

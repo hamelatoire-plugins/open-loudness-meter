@@ -2,7 +2,7 @@
 
 A loudness meter plugin after ITU-R BS.1770-4 and EBU R128, in VST3 and CLAP formats (plus Audio
 Unit on macOS, and AAX for Pro Tools once it can be signed), written in Rust with
-[nih-plug](https://github.com/robbert-vdh/nih-plug) and egui.
+[nice-plug](https://codeberg.org/RustAudio/nice-plug) and egui.
 
 <img src="docs/screenshots/plugin.png" alt="The meter reading a signal 3.5 LU above a -14 LUFS target, with its loudness history" width="720">
 
@@ -117,7 +117,7 @@ Without `AAX_SDK_URL`, the AAX steps are skipped.
 ### Installing on Windows with the wizard
 
 Download `open-loudness-meter-<version>-windows-setup.exe` from the
-[latest release](https://github.com/Hamelatoire/open-loudness-meter/releases/latest) and run it. It asks for administrator rights, then has a
+[latest release](https://github.com/hamelatoire-plugins/open-loudness-meter/releases/latest) and run it. It asks for administrator rights, then has a
 checkbox for each format: VST3 goes to `C:\Program Files\Common Files\VST3` and CLAP to
 `C:\Program Files\Common Files\CLAP`. An installer built with a signed AAX also has an AAX
 checkbox. Run it again to update. A host with the plugin loaded
@@ -135,7 +135,37 @@ cargo xtask bundle loudness --release
 ./installer/windows/build.ps1
 ```
 
-It writes the installer to `target/installer/`. The script takes the bundle name from
+It writes the installer to `target/installer/`.
+
+### Installing on macOS with the installer
+
+Download `open-loudness-meter-<version>-macos.pkg` from the
+[latest release](https://github.com/hamelatoire-plugins/open-loudness-meter/releases/latest) and open it.
+Choose **Customize** to untick formats. The plugin (universal: Apple Silicon and Intel) goes to
+`/Library/Audio/Plug-Ins/VST3`, `.../CLAP` and `.../Components` (the Audio Unit),
+so the installer asks for an administrator password. Open a newer one to update.
+
+The package isn't signed or notarized yet, so macOS refuses to open it at first:
+
+- **macOS 15 Sequoia and later:** click **Done**, open **System Settings → Privacy & Security**,
+  scroll down to the message about the package and click **Open Anyway**, then confirm with your
+  password.
+- **macOS 14 and earlier:** Control-click (or right-click) the package in Finder, choose
+  **Open**, then **Open** again in the dialog.
+
+Plugins installed by the package aren't quarantined, so they load without the `xattr` step the
+zip needs. If you copied the plugin to `~/Library/Audio/Plug-Ins` before, delete that copy so
+your host doesn't list it twice. macOS has no uninstaller for packages: to remove the plugin,
+delete its bundles from the folders above, then forget its receipts:
+
+```sh
+pkgutil --pkgs | grep com.hamelatoire.open-loudness-meter
+sudo pkgutil --forget com.hamelatoire.open-loudness-meter.vst3   # and .clap, .au
+```
+
+To build the package yourself on a Mac, bundle the plugin and the Audio Unit as above, then run
+`./installer/macos/build.sh`. It writes the package to `target/installer/`. See
+[ADR 0013](docs/adr/0013-macos-installer-with-pkgbuild.md). The script takes the bundle name from
 `bundler.toml` and the version from `Cargo.toml`.
 
 ### Installing on Linux with a package
@@ -158,7 +188,7 @@ may list the plugin twice if the package is installed too.
 To build the packages yourself, bundle the plugin, then run `./installer/linux/build.sh`. It
 builds whichever of `dpkg-deb`, `rpmbuild` and `makepkg` is installed, and writes to
 `target/installer/`. Run `makepkg` as a normal user. See
-[ADR 0012](docs/adr/0012-linux-packages.md).
+[ADR 0014](docs/adr/0014-linux-packages.md).
 
 ## Tests
 
@@ -173,7 +203,7 @@ between its crests.
 
 ## Releases
 
-To publish a [release](https://github.com/Hamelatoire/open-loudness-meter/releases), add a label to
+To publish a [release](https://github.com/hamelatoire-plugins/open-loudness-meter/releases), add a label to
 the pull request before merging it:
 
 | Label           | Example         |
@@ -183,8 +213,8 @@ the pull request before merging it:
 | `release:major` | 0.1.4 → 1.0.0   |
 
 A merge without one of these labels publishes nothing. The release has the VST3 and CLAP
-bundles for Windows, Linux and macOS attached, and the Audio Unit in the macOS zip (plus the
-signed AAX in the Windows and macOS zips, once CI can sign it), and the Linux packages (.deb, .rpm and Arch). To publish a specific version, push a tag such as
+bundles for Windows, Linux and macOS attached, the Audio Unit in the macOS zip, and the Windows and macOS installers and the Linux packages (.deb, .rpm and Arch) (plus the
+signed AAX in the Windows and macOS zips, once CI can sign it). To publish a specific version, push a tag such as
 `v0.2.0`. See [ADR 0008](docs/adr/0008-release-every-merge.md).
 
 After a release, run `/update-website` in Claude Code. The skill in
@@ -193,5 +223,4 @@ opens a pull request for whatever is out of date.
 
 ## Licence
 
-GPL-3.0-or-later; see `COPYING`. nih-plug's VST3 bindings are GPLv3, so a VST3 build has to be
-GPL-compatible.
+GPL-3.0-or-later; see `COPYING`.

@@ -18,8 +18,8 @@ AppId={{462AFF7A-1AE6-4BEE-8569-E08F7353D5D1}
 AppName=Open Loudness Meter
 AppVersion={#AppVersion}
 AppPublisher=hamelatoire
-AppPublisherURL=https://github.com/Hamelatoire/open-loudness-meter
-AppSupportURL=https://github.com/Hamelatoire/open-loudness-meter/issues
+AppPublisherURL=https://github.com/hamelatoire-plugins/open-loudness-meter
+AppSupportURL=https://github.com/hamelatoire-plugins/open-loudness-meter/issues
 VersionInfoVersion={#AppVersion}
 ; The plugins go to the shared VST3 and CLAP folders. This folder only holds the uninstaller
 ; and the licence.
