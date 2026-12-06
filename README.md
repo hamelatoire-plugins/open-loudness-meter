@@ -138,6 +138,28 @@ cargo xtask bundle loudness --release
 It writes the installer to `target/installer/`. The script takes the bundle name from
 `bundler.toml` and the version from `Cargo.toml`.
 
+### Installing on Linux with a package
+
+Each release has a package for each distribution family, from the
+[latest release](https://github.com/hamelatoire-plugins/open-loudness-meter/releases/latest):
+
+- Debian and Ubuntu: `open-loudness-meter-<version>-linux-amd64.deb`, with `sudo apt install ./<file>`
+- Fedora: `open-loudness-meter-<version>-linux-x86_64.rpm`, with `sudo dnf install ./<file>`
+- Arch: `open-loudness-meter-<version>-linux-x86_64.pkg.tar.zst`, with `sudo pacman -U ./<file>`
+
+The plugins go to `/usr/lib/vst3/Open Loudness Meter.vst3` and `/usr/lib/clap/Open Loudness Meter.clap`,
+where hosts look by default. Installing needs root. Remove the plugin with the same package
+manager: `sudo apt remove open-loudness-meter`, `sudo dnf remove open-loudness-meter` or
+`sudo pacman -R open-loudness-meter`.
+
+Without root, copy the bundles into `~/.vst3` and `~/.clap` from the zip instead. Then your host
+may list the plugin twice if the package is installed too.
+
+To build the packages yourself, bundle the plugin, then run `./installer/linux/build.sh`. It
+builds whichever of `dpkg-deb`, `rpmbuild` and `makepkg` is installed, and writes to
+`target/installer/`. Run `makepkg` as a normal user. See
+[ADR 0012](docs/adr/0012-linux-packages.md).
+
 ## Tests
 
 ```sh
@@ -162,7 +184,7 @@ the pull request before merging it:
 
 A merge without one of these labels publishes nothing. The release has the VST3 and CLAP
 bundles for Windows, Linux and macOS attached, and the Audio Unit in the macOS zip (plus the
-signed AAX in the Windows and macOS zips, once CI can sign it). To publish a specific version, push a tag such as
+signed AAX in the Windows and macOS zips, once CI can sign it), and the Linux packages (.deb, .rpm and Arch). To publish a specific version, push a tag such as
 `v0.2.0`. See [ADR 0008](docs/adr/0008-release-every-merge.md).
 
 After a release, run `/update-website` in Claude Code. The skill in
