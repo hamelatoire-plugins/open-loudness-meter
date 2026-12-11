@@ -33,7 +33,7 @@ jobs:
       release: ${{ steps.next.outputs.release }}
       build: ${{ steps.changes.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -103,7 +103,7 @@ jobs:
     name: Build ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.version.outputs.build == 'true'
 
       - name: Install Linux dependencies
@@ -299,14 +299,14 @@ jobs:
           fi
 
       # An unsigned AAX only loads in Pro Tools Developer, so it's kept out of the release.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.aax.outputs.build == 'true' && steps.aax.outputs.sign != 'true'
         with:
           name: open-loudness-meter-aax-unsigned-${{ matrix.name }}
           path: target/aax/unsigned/
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: needs.version.outputs.build == 'true'
         with:
           name: open-loudness-meter-plugins-${{ matrix.name }}
@@ -358,7 +358,7 @@ jobs:
           [[ $(pkgutil --pkgs="$ids" | wc -l) -eq $(ls target/macos/packages | wc -l) ]] ||
             { echo "::error::Not every package left a receipt"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: needs.version.outputs.build == 'true' && runner.os == 'macOS'
         with:
           name: open-loudness-meter-installer-macos
@@ -372,7 +372,7 @@ jobs:
           choco install innosetup -y --no-progress
           ./installer/windows/build.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: needs.version.outputs.build == 'true' && runner.os == 'Windows'
         with:
           name: open-loudness-meter-installer-windows
@@ -388,8 +388,8 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: open-loudness-meter-plugins-linux
           path: target/bundled
@@ -406,7 +406,7 @@ jobs:
           sudo apt-get remove -y open-loudness-meter
           ! test -e "/usr/lib/clap/Open Loudness Meter.clap"
           ! test -e "/usr/lib/vst3/Open Loudness Meter.vst3"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: open-loudness-meter-installer-linux-deb
           path: target/installer/*.deb
@@ -419,8 +419,8 @@ jobs:
     runs-on: ubuntu-22.04
     container: fedora:latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: open-loudness-meter-plugins-linux
           path: target/bundled
@@ -439,7 +439,7 @@ jobs:
           dnf remove -y open-loudness-meter
           ! test -e "/usr/lib/clap/Open Loudness Meter.clap"
           ! test -e "/usr/lib/vst3/Open Loudness Meter.vst3"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: open-loudness-meter-installer-linux-rpm
           path: target/installer/*.rpm
@@ -452,8 +452,8 @@ jobs:
     runs-on: ubuntu-22.04
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: open-loudness-meter-plugins-linux
           path: target/bundled
@@ -475,7 +475,7 @@ jobs:
           pacman -R --noconfirm open-loudness-meter
           ! test -e "/usr/lib/clap/Open Loudness Meter.clap"
           ! test -e "/usr/lib/vst3/Open Loudness Meter.vst3"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: open-loudness-meter-installer-linux-arch
           path: target/installer/*.pkg.tar.zst
@@ -489,7 +489,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
